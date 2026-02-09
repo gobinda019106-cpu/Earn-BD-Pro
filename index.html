@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Telegram Neural Rewards</title>
+    
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <script src='//libtl.com/sdk.js' data-zone='10144078' data-sdk='show_10144078'></script>
+
+    <style>
+        :root {
+            --neon: #00ffcc;
+            --blue: #0088ff;
+            --dark: #020205;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--dark);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(0, 255, 204, 0.05) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(0, 136, 255, 0.05) 0px, transparent 50%);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Animated Background Sparkle */
+        .bg-glow {
+            position: fixed; width: 100vw; height: 100vh;
+            background: url('https://www.transparenttextures.com/patterns/stardust.png');
+            opacity: 0.3; z-index: -1;
+        }
+
+        .glass-card {
+            width: 92%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 45px;
+            padding: 25px;
+            box-shadow: 0 0 80px rgba(0,0,0,0.9);
+            animation: slideUp 0.8s ease-out;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Enhanced Profile Section */
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: rgba(255,255,255,0.03);
+            padding: 12px;
+            border-radius: 30px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .avatar-container {
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            padding: 3px;
+            background: linear-gradient(45deg, var(--neon), var(--blue));
+            position: relative;
+        }
+
+        #user-photo {
+            width: 100%; height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #111;
+        }
+
+        .user-meta h2 { font-size: 18px; color: #fff; font-family: 'Orbitron', sans-serif; text-shadow: 0 0 10px var(--neon); }
+        .user-meta span { font-size: 11px; color: var(--neon); letter-spacing: 1px; }
+
+        /* Dynamic Stats */
+        .stats-container {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.4);
+            border-radius: 25px;
+            padding: 18px;
+            text-align: center;
+            border-bottom: 2px solid var(--blue);
+            transition: 0.3s;
+        }
+
+        .stat-card:hover { transform: scale(1.05); border-bottom-color: var(--neon); }
+        .s-label { font-size: 10px; color: #666; text-transform: uppercase; margin-bottom: 5px; }
+        .s-value { font-family: 'Orbitron', sans-serif; font-size: 20px; color: #fff; }
+
+        /* Modern Tracker */
+        .tracker-wrapper { margin-bottom: 25px; }
+        .tracker-header { display: flex; justify-content: space-between; font-size: 12px; color: #aaa; margin-bottom: 10px; }
+        .progress-rail { height: 8px; background: rgba(255,255,255,0.05); border-radius: 20px; overflow: hidden; }
+        .progress-fluid { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--neon)); box-shadow: 0 0 15px var(--neon); transition: 1.5s cubic-bezier(0.1, 0.7, 1.0, 0.1); }
+
+        /* Action Buttons */
+        .main-btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 13px;
+            font-weight: bold;
+            color: #000;
+            background: linear-gradient(90deg, var(--neon), var(--blue));
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 255, 204, 0.2);
+            margin-bottom: 15px;
+        }
+
+        .secondary-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .sub-btn {
+            padding: 14px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.02);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .sub-btn:hover { background: rgba(255,255,255,0.1); border-color: var(--blue); }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <div class="glass-card">
+        <div class="profile-section">
+            <div class="avatar-container">
+                <img id="user-photo" src="https://via.placeholder.com/100" alt="Profile">
+            </div>
+            <div class="user-meta">
+                <span id="rank-text">ACTIVE AGENT</span>
+                <h2 id="user-name">ACCESSING...</h2>
+            </div>
+        </div>
+
+        <div class="stats-container">
+            <div class="stat-card">
+                <p class="s-label">NEURAL PTS</p>
+                <div class="s-value" id="pts">0</div>
+            </div>
+            <div class="stat-card">
+                <p class="s-label">CREDITS</p>
+                <div class="s-value" id="tk" style="color: var(--neon);">৳0.00</div>
+            </div>
+        </div>
+
+        <div class="tracker-wrapper">
+            <div class="tracker-header">
+                <span id="target-msg">Next Phase: 20 Ads</span>
+                <span id="target-percent">0%</span>
+            </div>
+            <div class="progress-rail">
+                <div class="progress-fluid" id="bar"></div>
+            </div>
+        </div>
+
+        <button class="main-btn" onclick="triggerAd()">EXECUTE AD STREAM</button>
+        <div class="secondary-btns">
+            <button class="sub-btn" onclick="openLeaders()">LEADERBOARD</button>
+            <button class="sub-btn" onclick="alert('Syncing Gateway...')">WITHDRAW</button>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getDatabase, ref, set, get, onValue } 
+        from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyByNxowGzrp_nzjOZeR3GK3bt8O6b0T9XE",
+            authDomain: "pointearnbd.firebaseapp.com",
+            databaseURL: "https://pointearnbd-default-rtdb.firebaseio.com",
+            projectId: "pointearnbd",
+            storageBucket: "pointearnbd.firebasestorage.app",
+            messagingSenderId: "12998022036",
+            appId: "1:12998022036:web:6d53221de1b37dca24f581"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        window.db = db;
+        window.dbTools = { ref, set, get };
+
+        // --- Telegram Integration ---
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+        tg.enableClosingConfirmation();
+
+        const user = tg.initDataUnsafe?.user || { 
+            first_name: "Unknown", 
+            id: "Guest_" + Math.floor(Math.random()*1000),
+            photo_url: "https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+        };
+
+        const fullName = user.first_name + (user.last_name ? " " + user.last_name : "");
+        document.getElementById('user-name').innerText = fullName;
+        if(user.photo_url) {
+            document.getElementById('user-photo').src = user.photo_url;
+        }
+
+        const userRef = ref(db, 'earners/' + user.id);
+        
+        // Live Data Sync
+        onValue(userRef, (snapshot) => {
+            const data = snapshot.val() || { points: 0 };
+            updateDisplay(data.points);
+        });
+
+        window.processReward = async () => {
+            const snap = await get(userRef);
+            let current = snap.exists() ? snap.val().points : 0;
+            await set(userRef, { 
+                name: fullName, 
+                points: current + 5,
+                userId: user.id
+            });
+        };
+    </script>
+
+    <script>
+        function updateDisplay(pts) {
+            document.getElementById('pts').innerText = pts;
+            document.getElementById('tk').innerText = "৳" + (pts / 100).toFixed(2);
+            
+            let cycle = pts % 100;
+            document.getElementById('bar').style.width = cycle + "%";
+            document.getElementById('target-percent').innerText = cycle + "%";
+            document.getElementById('target-msg').innerText = "Target: " + Math.ceil((100-cycle)/5) + " Ads Left";
+            
+            // Rank Evolution Logic
+            const rank = document.getElementById('rank-text');
+            if(pts > 1000) rank.innerText = "ELITE OPERATOR";
+            else if(pts > 500) rank.innerText = "PRO AGENT";
+            else rank.innerText = "ACTIVE AGENT";
+        }
+
+        function triggerAd() {
+            if (typeof show_10144078 === 'function') {
+                show_10144078().then(() => window.processReward()).catch(() => window.processReward());
+            } else {
+                alert("Neural Link Connecting...");
+                setTimeout(() => window.processReward(), 1000);
+            }
+        }
+
+        async function openLeaders() {
+            const { ref, get } = window.dbTools;
+            const snap = await get(ref(window.db, 'earners'));
+            if(snap.exists()){
+                let users = Object.values(snap.val()).sort((a,b) => b.points - a.points).slice(0, 5);
+                let list = users.map((u, i) => `${i+1}. ${u.name} → ${u.points} Pts`).join('\n');
+                alert("🏆 TOP OPERATORS:\n\n" + list);
+            }
+        }
+    </script>
+</body>
+</html>
